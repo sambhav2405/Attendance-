@@ -2491,6 +2491,33 @@ async function isPushSubscribed() {
     return Boolean(sub);
 }
 
+async function refreshPushSubscription() {
+    try {
+        if (!('PushManager' in window) || Notification.permission !== 'granted') return;
+        const reg = await navigator.serviceWorker.ready;
+        const old = await reg.pushManager.getSubscription();
+        if (!old || !old.options.applicationServerKey) return;
+        const data = await (await fetch('/.netlify/functions/vapid-public-key')).json();
+        if (!data.ok) return;
+        const wanted = urlBase64ToUint8Array(data.publicKey);
+        const current = new Uint8Array(old.options.applicationServerKey);
+        const same = current.length === wanted.length && current.every((v, i) => v === wanted[i]);
+        if (!same) await old.unsubscribe();
+        const sub = same ? old : await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wanted });
+        // Saved on every visit, so a failed save is retried next time.
+        if (!same || localStorage.getItem('pushSaved') !== sub.endpoint) {
+            const res = await fetch('/.netlify/functions/push-subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ deviceId: getDeviceId(), subscription: sub })
+            });
+            if ((await res.json()).ok) localStorage.setItem('pushSaved', sub.endpoint);
+        }
+    } catch (err) {
+        console.error('refreshPushSubscription failed:', err);
+    }
+}
+
 async function enablePushNotifications() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         showToast('❌ Push notifications aren\'t supported on this browser.', 'error');
@@ -2698,7 +2725,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateNotifBadge();
     pollAllSuggestions();
     setInterval(pollAllSuggestions, 20000);
-    registerServiceWorker();
+    registerServiceWorker().then(refreshPushSubscription);
 });
 
 // ===== APP TOUR (opened manually via the "?" header button) =====
