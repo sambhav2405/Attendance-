@@ -573,6 +573,43 @@
         }
         textarea:focus { border-color: var(--theme-color); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); background: var(--card-bg); }
 
+
+        /* ===== FRONT PAGE (clean layout) ===== */
+        .front-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .front-action {
+            display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px;
+            border: 2px solid var(--card-border); background: var(--card-bg); color: var(--text-light);
+            font-weight: 700; font-size: 0.88rem; text-decoration: none; cursor: pointer; font-family: inherit;
+            transition: border-color .2s, color .2s, transform .2s;
+        }
+        .front-action:hover { border-color: var(--theme-color); color: var(--theme-color); transform: translateY(-2px); }
+        .front-section-title { margin: 26px 0 10px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-light); }
+        .explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .explore-tile {
+            display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 14px; text-decoration: none;
+            background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main);
+            transition: border-color .2s, transform .2s, box-shadow .2s; min-width: 0;
+        }
+        .explore-tile:hover { border-color: var(--theme-color); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+        .explore-tile i { color: var(--theme-color); font-size: 1.15rem; margin-bottom: 6px; }
+        .explore-tile b { font-size: 0.92rem; font-weight: 800; }
+        .explore-tile span { font-size: 0.75rem; color: var(--text-light); font-weight: 600; }
+        .dev-card {
+            display: flex; align-items: center; gap: 16px; margin-top: 26px; padding: 16px; border-radius: 18px;
+            background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: 0 4px 15px rgba(0,0,0,.04);
+        }
+        .dev-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid var(--theme-color); }
+        .dev-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .dev-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--theme-color); }
+        .dev-name { font-size: 1.15rem; font-weight: 800; color: var(--text-main); }
+        .dev-line { font-size: 0.8rem; color: var(--text-light); font-weight: 600; }
+        .dev-links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .dev-links button {
+            border: 1px solid var(--card-border); background: var(--input-bg, var(--card-bg)); color: var(--text-main);
+            padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .dev-links button:hover { border-color: var(--theme-color); color: var(--theme-color); }
+
         /* ===== TOP MARQUEE ===== */
         .top-marquee {
             position: sticky; top: 0; z-index: 999; width: 100%; overflow: hidden;
@@ -964,37 +1001,6 @@
 </head>
 <body>
 
-    <div id="topMarquee" class="top-marquee">
-        <div class="marquee-track-container">
-            <div class="marquee-track">
-                <span class="marquee-item" onclick="scrollToSection('suggestionSection')">
-                    ✨ New Update: Spiderman, Iron Man & Avengers Themes added! ✨
-                </span>
-                <span class="marquee-sep">✦</span>
-                <span class="marquee-item" onclick="scrollToSection('supportSection')">
-                    ✨ New Update: Spiderman, Iron Man & Avengers Themes added! ✨
-                </span>
-                <span class="marquee-sep">✦</span>
-                <span class="marquee-item" onclick="scrollToSection('suggestionSection')">
-                    ✨ New Update: Spiderman, Iron Man & Avengers Themes added! ✨
-                </span>
-                <span class="marquee-sep">✦</span>
-                <span class="marquee-item" onclick="scrollToSection('supportSection')">
-                    ✨ New Update: Spiderman, Iron Man & Avengers Themes added! ✨
-                </span>
-                <span class="marquee-sep">✦</span>
-            </div>
-        </div>
-        <div class="banner-buttons">
-            <button class="banner-btn" onclick="scrollToSection('suggestionSection')" title="Suggestion">
-                <i class="fas fa-lightbulb"></i> <span class="hide-mobile">Suggest</span>
-            </button>
-            <button class="banner-btn" onclick="scrollToSection('supportSection')" title="Payment/Support">
-                <i class="fas fa-coffee"></i> <span class="hide-mobile">Support</span>
-            </button>
-        </div>
-    </div>
-
     <div id="ptr-indicator">
         <i class="fas fa-arrow-down" id="ptr-arrow"></i>
         <i class="fas fa-spinner" id="ptr-spinner"></i>
@@ -1062,46 +1068,42 @@
             <textarea id="inputData" placeholder="Copy full table from your ERP and paste here..."></textarea>
             <button class="btn-main" onclick="processReport()">Calculate Attendance 🚀</button>
 
-            <!-- CLEAR BUTTON -->
-            <button class="btn-clear" onclick="document.getElementById('inputData').value=''; showToast('🗑️ Cleared!', 'info');">
-                <i class="fas fa-trash-alt"></i> Clear Text
-            </button>
-
-            <div style="text-align:center; margin-top:15px;">
-                <a href="https://erp.skit.ac.in/reports/student_aggregate" class="erp-btn">
-                   <i class="fas fa-external-link-alt"></i> Go to ERP Portal
+            <div class="front-actions">
+                <button class="front-action" onclick="document.getElementById('inputData').value=''; showToast('🗑️ Cleared!', 'info');">
+                    <i class="fas fa-trash-alt"></i> Clear
+                </button>
+                <a class="front-action" href="https://erp.skit.ac.in/reports/student_aggregate">
+                    <i class="fas fa-external-link-alt"></i> Open ERP
                 </a>
             </div>
 
-            <!-- CAMPUSBEE INTERNSHIP BUTTON -->
-            <a href="https://campusbee.me" target="_blank" class="campusbee-btn">
-                <i class="fas fa-briefcase" style="font-size:1.1rem;"></i>
-                Find Internships – CampusBee.me
-                <i class="fas fa-arrow-right" style="font-size:0.85rem;"></i>
-            </a>
+            <div class="front-section-title">Explore</div>
+            <div class="explore-grid">
+                <a href="https://campusbee.me" target="_blank" rel="noopener" class="explore-tile">
+                    <i class="fas fa-briefcase"></i><b>Internships</b><span>CampusBee.me</span>
+                </a>
+                <a href="https://notes-clg.netlify.app/" target="_blank" rel="noopener" class="explore-tile">
+                    <i class="fas fa-book-reader"></i><b>College Notes</b><span>Free notes</span>
+                </a>
+                <a href="https://cgpa-1sem.netlify.app/" target="_blank" rel="noopener" class="explore-tile">
+                    <i class="fas fa-baby"></i><b>CGPA 1st Sem</b><span>Fresher</span>
+                </a>
+                <a href="https://bestcgpa.netlify.app/" target="_blank" rel="noopener" class="explore-tile">
+                    <i class="fas fa-user-graduate"></i><b>CGPA 3rd Sem</b><span>Senior</span>
+                </a>
+            </div>
 
-            <div class="divider"><span>📚 STUDY & EXAMS</span></div>
-            <a href="https://notes-clg.netlify.app/" target="_blank" class="notes-banner">
-                <div class="notes-icon"><i class="fas fa-book-reader"></i></div>
-                <div class="notes-text">
-                    <strong>College Notes</strong>
-                    <span>Get free premium notes & ace your exams!</span>
+            <div class="dev-card" id="developerCard">
+                <img class="dev-photo" src="developer.jpg" alt="Sambhav, the developer" width="84" height="84" loading="lazy">
+                <div class="dev-info">
+                    <span class="dev-label">Meet the Developer</span>
+                    <b class="dev-name">Sambhav</b>
+                    <span class="dev-line">Built for students, by a student.</span>
+                    <div class="dev-links">
+                        <button onclick="scrollToSection('suggestionSection')"><i class="fas fa-lightbulb"></i> Suggest</button>
+                        <button onclick="scrollToSection('supportSection')"><i class="fas fa-coffee"></i> Support</button>
+                    </div>
                 </div>
-                <i class="fas fa-arrow-right"></i>
-            </a>
-
-            <div class="divider"><span>📊 CGPA CALCULATORS</span></div>
-            <div class="cgpa-grid">
-                <a href="https://cgpa-1sem.netlify.app/" target="_blank" class="cgpa-card">
-                    <i class="fas fa-baby cgpa-icon"></i>
-                    <span class="cgpa-label">1st Sem</span>
-                    <span class="cgpa-sub">Fresher Calculator</span>
-                </a>
-                <a href="https://bestcgpa.netlify.app/" target="_blank" class="cgpa-card">
-                    <i class="fas fa-user-graduate cgpa-icon"></i>
-                    <span class="cgpa-label">3rd Sem</span>
-                    <span class="cgpa-sub">Senior Calculator</span>
-                </a>
             </div>
         </div>
 
