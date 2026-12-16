@@ -8,7 +8,7 @@
 // ONE-TIME SETUP: add these two Netlify environment variables (same place
 // as NETLIFY_SITE_ID / NETLIFY_BLOBS_TOKEN), then redeploy:
 //   VAPID_PUBLIC_KEY  = BIrzFkL2Bg0ztwWr0ppaWOegB5qlD9uWazzNuHGyi3k1QdYtmyAW7xf6_aHNftSt9rJQvcbmdhPNARxFex8PiqA
-//   VAPID_PRIVATE_KEY = K5HD8v6yb-TsOGQYrCnQevQafO4S57QegJ4qVB6vmRI
+//   VAPID_PRIVATE_KEY = <your private key>
 // (This keypair was generated once for this project — treat the private
 // key like a password, it's what lets the server sign push messages.)
 
