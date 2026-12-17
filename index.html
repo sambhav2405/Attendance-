@@ -594,21 +594,19 @@
         .explore-tile i { color: var(--theme-color); font-size: 1.15rem; margin-bottom: 6px; }
         .explore-tile b { font-size: 0.92rem; font-weight: 800; }
         .explore-tile span { font-size: 0.75rem; color: var(--text-light); font-weight: 600; }
-        .dev-card {
-            display: flex; align-items: center; gap: 16px; margin-top: 26px; padding: 16px; border-radius: 18px;
-            background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: 0 4px 15px rgba(0,0,0,.04);
-        }
-        .dev-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid var(--theme-color); }
-        .dev-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .dev-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--theme-color); }
-        .dev-name { font-size: 1.15rem; font-weight: 800; color: var(--text-main); }
-        .dev-line { font-size: 0.8rem; color: var(--text-light); font-weight: 600; }
-        .dev-links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-        .dev-links button {
-            border: 1px solid var(--card-border); background: var(--input-bg, var(--card-bg)); color: var(--text-main);
-            padding: 6px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; cursor: pointer; font-family: inherit;
-        }
-        .dev-links button:hover { border-color: var(--theme-color); color: var(--theme-color); }
+
+
+        /* ===== BUNK PLANNER + TREND ===== */
+        .planner-hint { font-size: .8rem; color: var(--text-light); font-weight: 600; margin: 0 0 12px; line-height: 1.5; }
+        .planner-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--card-border); }
+        .planner-name { font-size: .85rem; font-weight: 700; color: var(--text-main); min-width: 0; overflow-wrap: anywhere; }
+        .planner-name small { display: block; font-size: .7rem; color: var(--text-light); font-weight: 600; }
+        .planner-step { display: flex; align-items: center; gap: 6px; }
+        .planner-step button { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--theme-color); color: #fff; font-weight: 800; font-size: 1.1rem; cursor: pointer; line-height: 1; }
+        .planner-step span { min-width: 18px; text-align: center; font-weight: 800; color: var(--text-main); }
+        .planner-pct { font-weight: 800; font-size: .9rem; min-width: 64px; text-align: right; }
+        .planner-overall { margin-top: 12px; padding: 14px; border-radius: 14px; font-weight: 700; font-size: .9rem; text-align: center; background: var(--result-bg); border: 2px solid var(--card-border); color: var(--text-main); line-height: 1.5; }
+        .trend-note { font-size: .78rem; font-weight: 700; color: var(--text-light); margin: 6px 0 0; text-align: center; }
 
         /* ===== TOP MARQUEE ===== */
         .top-marquee {
@@ -1093,18 +1091,6 @@
                 </a>
             </div>
 
-            <div class="dev-card" id="developerCard">
-                <img class="dev-photo" src="developer.jpg" alt="Sambhav, the developer" width="84" height="84" loading="lazy">
-                <div class="dev-info">
-                    <span class="dev-label">Meet the Developer</span>
-                    <b class="dev-name">Sambhav</b>
-                    <span class="dev-line">Built for students, by a student.</span>
-                    <div class="dev-links">
-                        <button onclick="scrollToSection('suggestionSection')"><i class="fas fa-lightbulb"></i> Suggest</button>
-                        <button onclick="scrollToSection('supportSection')"><i class="fas fa-coffee"></i> Support</button>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <div id="skeleton-loader">
@@ -1228,6 +1214,21 @@
                     <div id="labList" class="collapsible-content">
                         <div id="labControls"></div>
                         <div id="labCards"></div>
+                    </div>
+
+                    <button class="toggle-btn" onclick="toggleSection('bunkPlanner', this)">
+                        <div style="display:flex; align-items:center;">
+                            <i class="fas fa-calendar-day" style="margin-right:12px; font-size:1.2rem; color:#0ea5e9;"></i>
+                            <b>Today's Bunk Planner</b>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </button>
+                    <div id="bunkPlanner" class="collapsible-content">
+                        <p class="planner-hint">Aaj jo classes chhodni hain unke aage + dabao. Turant dikhega har subject aur overall kitna rahega.</p>
+                        <div id="plannerRows"></div>
+                        <div id="plannerOverall" class="planner-overall"></div>
                     </div>
 
                     <div class="divider"><span>⚙️ PREDICTION TOOLS</span></div>
@@ -1909,7 +1910,11 @@ input, select, textarea, .sugg-input { border-radius: 18px; }
     <style id="uiTweaks">
 /* ===== UI TWEAKS (repo-side, wins over remote Gist CSS) ===== */
 html body .portfolio-clay-hero { flex-direction: column; align-items: stretch; gap: 16px; padding: 16px; }
-html body .portfolio-clay-hero > div:first-child { min-width: 0 !important; align-items: center; gap: 14px !important; }
+html body .portfolio-clay-hero > div:first-child { min-width: 0 !important; flex-direction: column !important; align-items: center !important; gap: 12px !important; text-align: center; }
+html body .portfolio-clay-hero > div:first-child h2 { font-size: 1.5rem !important; margin: 4px 0 6px !important; white-space: nowrap; }
+html body .portfolio-clay-hero > div:first-child p { text-align: center; }
+html body .portfolio-chips { justify-content: center; }
+.dev-edu { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 8px; padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: var(--theme-color); color: #fff; }
 html body .portfolio-avatar { width: 92px !important; height: 92px !important; border-radius: 50% !important; object-fit: cover; object-position: 50% 30%; border: 3px solid var(--theme-color); }
 html body .portfolio-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 html body .portfolio-chip { text-align: center; white-space: normal; font-size: 0.68rem; padding: 5px 6px; line-height: 1.2; }
@@ -2121,7 +2126,6 @@ function renderPromoCardsDOM() {
 
     track.innerHTML = g_promoCards.map(c => `
         <div class="promo-card" data-id="${c.id}">
-            <button class="promo-card-skip" onclick="dismissPromoCard('${c.id}')" aria-label="Not interested"><i class="fas fa-times"></i></button>
             <img src="${c.image}" class="promo-card-img" alt="${c.title}" loading="lazy">
             <div class="promo-card-body">
                 <h3 class="promo-card-title">${c.icon ? `<img src="${c.icon}" class="promo-card-icon" alt="">` : ''}${c.title}</h3>
@@ -2147,13 +2151,24 @@ function dismissPromoCard(id) {
     renderPromoCardsDOM();
 }
 
+// Popup is shown only now and then: ~1 in 4 chances, and never within 3 hours of the last time it appeared.
+const PROMO_LAST_KEY = 'promo_last_shown_v1', PROMO_COOLDOWN_MS = 3 * 60 * 60 * 1000, PROMO_CHANCE = 0.25;
+function promoShouldShow() {
+    try {
+        const last = parseInt(localStorage.getItem(PROMO_LAST_KEY) || '0');
+        if (Date.now() - last < PROMO_COOLDOWN_MS) return false;
+    } catch (e) {}
+    return Math.random() < PROMO_CHANCE;
+}
+
 function showOfferPopup() {
-    // Shows on every page load/refresh, not just once per session.
+    if (!promoShouldShow()) return;
     renderPromoPopup();
     if (g_promoCards.length === 0) return; // nothing active to show
     setTimeout(() => {
         const popup = document.getElementById('offerPopup');
         if (popup) {
+            try { localStorage.setItem(PROMO_LAST_KEY, String(Date.now())); } catch (e) {}
             popup.style.display = 'flex';
             void popup.offsetWidth; // trigger reflow
             popup.style.opacity = '1';
@@ -2922,6 +2937,13 @@ const CUSTOM_THEME_KEY = 'custom_theme_v1';
         document.querySelectorAll('img.portfolio-avatar').forEach(function (img) {
             if (img.getAttribute('src') !== 'developer.jpg') img.setAttribute('src', 'developer.jpg');
         });
+        var h = document.querySelector('#portfolioSection h2');
+        if (h && !document.querySelector('#portfolioSection .dev-edu')) {
+            var b = document.createElement('div');
+            b.className = 'dev-edu';
+            b.innerHTML = '🎓 B.Tech IT Student · 3rd Year';
+            h.insertAdjacentElement('afterend', b);
+        }
     }
     fix();
     new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true });
@@ -3378,9 +3400,12 @@ function processReport() {
 
         localStorage.setItem('academic_data_v8', text);
         applyLabWeight();
+        g_plan = {};
+        const prevCheck = recordAttendanceHistory(g_percent);
 
         document.getElementById('skeleton-loader').style.display = 'none';
         updateDashboard();
+        showTrendNote(prevCheck);
     }, 1200);
 }
 
@@ -3504,6 +3529,64 @@ function sortSubjects(order, btn) {
     renderSubjectCards();
 }
 
+// ===== TODAY'S BUNK PLANNER =====
+let g_plan = {};
+function planStep(idx, d) {
+    const sub = g_subjects[idx]; if (!sub) return;
+    haptic(20);
+    g_plan[idx] = Math.max(0, Math.min(8, (g_plan[idx] || 0) + d));
+    renderBunkPlanner();
+}
+function renderBunkPlanner() {
+    const rows = document.getElementById('plannerRows');
+    if (!rows) return;
+    let addTot = 0;
+    rows.innerHTML = g_subjects.map((sub, i) => {
+        const n = g_plan[i] || 0;
+        const mult = sub.type === 'lab' ? g_labWeight : 1;
+        const add = n * mult;
+        addTot += add;
+        const now = sub.attended / sub.total * 100;
+        const pct = sub.attended / (sub.total + add) * 100;
+        const color = pct >= 75 ? '#10b981' : '#ef4444';
+        return `<div class="planner-row">
+            <div class="planner-name">${sub.name}<small>${sub.type === 'lab' ? 'Lab (1 lab = ' + g_labWeight + ' attendance)' : 'Lecture'} · abhi ${now.toFixed(1)}%</small></div>
+            <div class="planner-step"><button onclick="planStep(${i}, -1)">−</button><span>${n}</span><button onclick="planStep(${i}, 1)">+</button></div>
+            <div class="planner-pct" style="color:${color}">${n ? pct.toFixed(1) + '%' : '—'}</div>
+        </div>`;
+    }).join('');
+    const out = document.getElementById('plannerOverall');
+    const newPct = g_present / (g_total + addTot) * 100;
+    const cur = parseFloat(g_percent);
+    out.innerHTML = addTot
+        ? `Overall: ${cur.toFixed(2)}% → <b style="color:${newPct >= 75 ? '#10b981' : '#ef4444'}">${newPct.toFixed(2)}%</b> (${(newPct - cur).toFixed(2)}%)<br>${newPct >= 75 ? '✅ Safe hai, bunk maar sakte ho' : '⚠️ 75% ke neeche chala jayega, mat chhodo'}`
+        : `Overall abhi: <b>${cur.toFixed(2)}%</b>`;
+}
+
+// ===== ATTENDANCE TREND (remembers your last checks on this device) =====
+const HISTORY_KEY = 'attendance_history_v1';
+function recordAttendanceHistory(pct) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) {}
+    const prev = list.length ? list[list.length - 1] : null;
+    if (!prev || Date.now() - prev.t > 6 * 3600 * 1000 || prev.p !== pct) list.push({ t: Date.now(), p: pct });
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(-20))); } catch (e) {}
+    return prev;
+}
+function showTrendNote(prev) {
+    let el = document.getElementById('trendNote');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'trendNote'; el.className = 'trend-note';
+        document.getElementById('funnyMsg').insertAdjacentElement('afterend', el);
+    }
+    if (!prev) { el.textContent = ''; return; }
+    const diff = parseFloat(g_percent) - parseFloat(prev.p);
+    const when = new Date(prev.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    if (Math.abs(diff) < 0.005) { el.textContent = `📈 Pichli baar (${when}) jaisi hi: ${g_percent}%`; return; }
+    el.textContent = `📈 Pichli baar (${when}): ${prev.p}% → ab ${g_percent}% (${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%)`;
+}
+
 // ===== LAB WEIGHT (1 lab = N lecture classes) =====
 function applyLabWeight() {
     g_present = 0; g_total = 0;
@@ -3589,6 +3672,7 @@ function renderSubjects() {
 
 function renderSubjectCards() {
     renderLabControls();
+    renderBunkPlanner();
     renderCardList('subjectCards', g_subjects.filter(s => s.type !== 'lab'));
     renderCardList('labCards', g_subjects.filter(s => s.type === 'lab'));
 }
