@@ -2108,11 +2108,23 @@ function shuffleArray(arr) {
     return a;
 }
 
+// Built-in "what's new" card: always the first card of the popup, whatever the Gist / admin panel cards are.
+function getUpdateCard() {
+    return {
+        id: 'cgpa-tracker-update', enabled: true, percentage: 100, startDate: '', endDate: '',
+        image: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iMjgwIiB2aWV3Qm94PSIwIDAgNTAwIDI4MCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGN0E1RSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIyQjU5QSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjI4MCIgZmlsbD0idXJsKCNnKSIvPgo8Y2lyY2xlIGN4PSI0NDAiIGN5PSI0MCIgcj0iOTAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjEyIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSIyNjAiIHI9IjgwIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9Ii4xMiIvPgo8cmVjdCB4PSIzMCIgeT0iMjYiIHdpZHRoPSIxMjQiIGhlaWdodD0iMzAiIHJ4PSIxNSIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjkyIiB5PSI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlBvcHBpbnMsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI0YyNjc0QSI+TkVXIFVQREFURTwvdGV4dD4KPHRleHQgeD0iMjUwIiB5PSIxNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJQb3BwaW5zLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDYiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmYiPkNHUEEgVHJhY2tlcjwvdGV4dD4KPHRleHQgeD0iMjUwIiB5PSIxODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJQb3BwaW5zLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iLjk1Ij5TR1BBIMK3IENHUEEgwrcgTmV4dC1zZW0gcGxhbiDCtyBTeWxsYWJ1czwvdGV4dD4KPHJlY3QgeD0iMTcwIiB5PSIyMDYiIHdpZHRoPSIxNjAiIGhlaWdodD0iNDAiIHJ4PSIyMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuMjIiLz48dGV4dCB4PSIyNTAiIHk9IjIzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlBvcHBpbnMsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZiI+QWxsIGJyYW5jaGVzPC90ZXh0Pgo8L3N2Zz4=',
+        title: '🆕 New Update: CGPA Tracker',
+        text: 'SGPA, CGPA, next-semester plan aur sabhi branches ka syllabus, ek hi jagah.',
+        buttonText: 'Open CGPA Tracker', link: 'cgpa.html'
+    };
+}
+
 function renderPromoPopup() {
     const source = Array.isArray(g_backendPromoCards) ? g_backendPromoCards
         : (globalConfig && Array.isArray(globalConfig.promoCards)) ? globalConfig.promoCards
         : getDefaultPromoCards();
-    g_promoCards = shuffleArray(source.filter(isPromoCardActive));
+    const others = shuffleArray(source.filter(isPromoCardActive)).filter(c => c.id !== 'cgpa-tracker-update');
+    g_promoCards = [getUpdateCard(), ...others];
     renderPromoCardsDOM();
 }
 
