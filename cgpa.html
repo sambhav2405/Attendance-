@@ -54,6 +54,12 @@ header small { display: block; color: var(--muted); font-weight: 600; font-size:
 .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .btn { border: none; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
 .btn.ghost { background: none; border: 1.5px solid var(--card-border); color: var(--text); }
+.fy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); margin-bottom: 8px; }
+.fy label { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.fy select { width: 100%; padding: 9px 8px; border-radius: 10px; border: 1.5px solid var(--card-border); background: var(--input); color: var(--text); font: inherit; font-weight: 700; font-size: .82rem; }
+.fy p { grid-column: 1 / -1; margin: 0; font-size: .72rem; color: var(--muted); font-weight: 600; line-height: 1.5; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.quick button { border: 1.5px dashed var(--card-border); background: none; color: var(--muted); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
 .hint { font-size: .78rem; color: var(--muted); font-weight: 600; line-height: 1.5; margin: 0 0 12px; }
 .field { display: grid; gap: 6px; margin-bottom: 12px; }
 .field label { font-size: .75rem; font-weight: 700; color: var(--muted); }
@@ -89,6 +95,7 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
 
   <!-- ===== CGPA ===== -->
   <section id="tab-cgpa">
+    <div class="field"><label for="myBranch">Meri branch</label><select id="myBranch"></select></div>
     <div class="sem-row" id="semChips"></div>
 
     <div class="card">
@@ -102,12 +109,14 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
 
     <div class="card">
       <h2 id="semTitle">Semester I</h2>
-      <p class="hint" id="semHint">Har subject ke credit aur grade chuno. Jis subject ka grade khali hai wo count nahi hota.</p>
+      <p class="hint" id="semHint">Subjects apne aap aa gaye hain. Naam, credit ya grade kuch bhi badal sakte ho, sab is device mein save hota hai.</p>
+      <div id="fyBox" class="fy" hidden></div>
       <div id="rows"></div>
+      <div class="quick" id="quick"></div>
       <div class="btns">
         <button class="btn" id="addRow">+ Subject</button>
-        <button class="btn ghost" id="loadPreset" hidden>Load IT subjects</button>
-        <button class="btn ghost" id="clearSem">Clear</button>
+        <button class="btn ghost" id="resetSem">Default subjects</button>
+        <a class="btn ghost" id="semSyl" target="_blank" rel="noopener" style="text-decoration:none">Syllabus PDF</a>
       </div>
     </div>
 
@@ -134,6 +143,11 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
       <div id="tgtOut" class="insight"></div>
     </div>
     <div class="card">
+      <h2 id="nextTitle">Agle semester ka plan</h2>
+      <p class="hint">CGPA kitna badhana hai chuno. Neeche dikhega agle semester mein SGPA kitna chahiye aur labs/theory mein kaisa grade.</p>
+      <div id="nextPlan"></div>
+    </div>
+    <div class="card">
       <h2>Alag-alag targets</h2>
       <table><thead><tr><th>Target</th><th>Baaki SGPA</th><th>Kaisa hai</th></tr></thead><tbody id="tgtTable"></tbody></table>
     </div>
@@ -149,6 +163,8 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
     <div class="card">
       <h2>Aur bhi</h2>
       <div id="extraLinks"></div>
+      <h3>4th Year (Sem VII–VIII)</h3>
+      <p class="hint">Official SKIT page par abhi 4th year ka scheme/syllabus nahi hai. Aate hi yahan link jod diya jayega. Tab tak CGPA tab mein Sem VII/VIII ke subject khud jod sakte ho.</p>
       <p class="hint" style="margin-top:12px">Saare links SKIT ke official site se hain. Naya scheme aane par wahi page dekhna: <a href="https://www.skit.ac.in/academics/syllabus.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">skit.ac.in/academics/syllabus</a></p>
     </div>
   </section>
@@ -167,20 +183,49 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
   var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   var KEY = 'cgpa_tracker_v1';
 
-  // Subjects + credits taken from the SKIT B.Tech IT scheme / marksheets (2024 batch). No grades here.
-  var IT = {
-    1: [['Engineering Mathematics-I', 4], ['Engineering Chemistry', 4], ['Universal Human Values', 2], ['Computational Thinking and Programming', 2], ['Basic Mechanical Engineering', 2], ['Engineering Chemistry Lab', 1], ['Universal Human Values Lab', 1], ['C Programming Lab', 1], ['Manufacturing Practice Workshop', 1], ['Computer Aided Engineering Graphics', 1.5], ['SODECA', 0.5]],
-    3: [['Technical Communication', 1], ['Statistics and Probability Theory', 3], ['Data Structures and Algorithms', 4], ['Operating System', 3], ['Software Engineering and Project Management', 3], ['Digital Electronics', 3], ['Data Structures and Algorithms Lab', 1.5], ['Programming in Java Lab', 1.5], ['Software Engineering Lab', 1.5], ['Digital Electronics Lab', 1.5], ['Industrial Training', 1], ['SODECA', 0.5]],
-    4: [['Managerial Economics and Financial Accounting', 1], ['Database Management System', 3], ['Theory of Computation', 3], ['Computer Networks', 3], ['Artificial Intelligence', 2], ['Computer Architecture and Microprocessor', 2], ['Discrete Mathematics and Linear Algebra', 3], ['Database Systems Lab', 1.5], ['Network Programming Lab', 1.5], ['Web Development Lab', 1.5], ['Data Analytics and Visualization Lab', 1.5], ['SODECA', 0.5]],
-    5: [['Design and Analysis of Algorithms', 3], ['Machine Learning', 3], ['MERN Stack', 3], ['Cloud Computing', 2], ['Professional Elective (PEC)', 3], ['Open Elective (OEC)', 3], ['Design and Analysis of Algorithms Lab', 1], ['Machine Learning Lab', 1], ['MERN Stack Lab', 1], ['Advance Java Lab', 1], ['Industrial Training', 2], ['SODECA', 0.5]],
-    6: [['DevOps Engineering', 2], ['Compiler Design', 3], ['Image Processing', 3], ['Professional Elective 1 (PEC)', 3], ['Professional Elective 2 (PEC)', 3], ['Open Elective (OEC)', 3], ['DevOps Engineering Lab', 1], ['Competitive Programming Lab', 1], ['Deep Learning Lab', 1.5], ['Image Processing Lab', 1.5], ['Lab / Project (ITUP624)', 1], ['SODECA', 0.5]]
-  };
+  // Subjects + credits parsed from the official SKIT scheme PDFs (2024-25 onwards). Credit totals were checked against each PDF's "Total Credit".
+  var PRE = {"IT":{"3":[["Managerial Economics and Financial Accounting",1],["Technical Communication Statistics and Probability Theory",3],["Data Structures and Algorithms",4],["Operating System",3],["Software Engineering and Project Management",3],["Digital Electronics",3],["Data Structures and Algorithms Lab",1.5],["Programming in Java Lab",1.5],["Software Engineering Lab",1.5],["Digital Electronics Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Discrete Mathematics and Linear Algebra",3],["Database Management System",3],["Theory of Computation",3],["Computer Networks",3],["Artificial Intelligence",2],["Computer Architecture and Microprocessor",2],["Database Systems Lab",1.5],["Network Programming Lab",1.5],["Web Development Lab",1.5],["Data Analytics and Visualization Lab",1.5],["SODECA",0.5]],"5":[["Design and Analysis of Algorithms",3],["Machine Learning",3],["MERN Stack",3],["Cloud Computing",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Design and Analysis of Algorithms Lab",1],["Machine Learning Lab",1],["MERN Stack Lab",1],["Advance Java Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["DevOps Engineering",2],["Compiler Design",3],["Image Processing",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["DevOps Engineering Lab",1],["Competitive Programming Lab",1],["Deep Learning Lab",1.5],["Image Processing Lab",1.5],["Mobile Application Development Lab",1],["SODECA",0.5]]},"CS":{"3":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Statistics and Probability Theory",3],["Data Structures and Algorithms",4],["Operating System",3],["Software Engineering and Project Management",3],["Digital Electronics",3],["Data Structures and Algorithms Lab",1.5],["Programming in Java Lab",1.5],["Software Engineering Lab",1.5],["Digital Electronics Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Discrete Mathematics and Linear Algebra",3],["Database Management System",3],["Theory of Computation",3],["Computer Networks",3],["Artificial Intelligence",2],["Computer Architecture and Microprocessor",2],["Database Systems Lab",1.5],["Network Programming Lab",1.5],["Microprocessor Lab",1.5],["Data Analytics and Visualization Lab",1.5],["SODECA",0.5]],"5":[["Design and Analysis of Algorithms",3],["Machine Learning",3],["Cryptography and Network Security",3],["Full Stack Development",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Design and Analysis of Algorithms Lab",1],["Machine Learning Lab",1],["Full Stack Development Lab",1],["Programming for Problem Solving-I Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Cloud Computing",2],["Compiler Design",3],["Deep Learning",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Compiler Design Lab",1],["Deep Learning Lab",1.5],["Image Processing Lab",1.5],["Advance Java Lab",1],["Programming for Problem Solving-II Lab",1],["SODECA",0.5]]},"CS-AI":{"3":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Statistics and Probability Theory",3],["Data Structures and Algorithms",4],["Foundation of Artificial Intelligence",3],["Software Engineering and Project Management",3],["Digital Electronics",3],["Data Structures and Algorithms Lab",1.5],["Programming in Java Lab",1.5],["Logic Programming Lab",1.5],["Digital Electronics Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Discrete Mathematics and Linear Algebra",3],["Database Management System",3],["Full Stack Development",2],["Computer Networks",3],["Operating System",3],["Computer Architecture & Microprocessor",2],["Database Systems Lab",1.5],["Full Stack Development Lab",1.5],["Microprocessor Lab",1.5],["Data Analytics and Visualization Lab",1.5],["SODECA",0.5]],"5":[["Design and Analysis of Algorithms",3],["Machine Learning",3],["Automata Theory and Compiler Design",3],["Cloud Computing",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Design and Analysis of Algorithms Lab",1],["Machine Learning Lab",1],["Compiler Design Lab",1],["Programming for Problem Solving-I Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Intelligent Algorithms",2],["Internet of Things",3],["Deep Learning",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Internet of Things Lab",1],["Deep Learning Lab",1.5],["Image Processing Lab",1.5],["Advance Java Lab",1],["Programming for Problem Solving-II Lab",1],["SODECA",0.5]]},"CS-DS":{"3":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Statistics and Probability Theory",3],["Data Structures and Algorithms",4],["Foundation of Data Science",3],["Software Engineering and Project Management",3],["Digital Electronics",3],["Data Structures and Algorithms Lab",1.5],["Programming in Java Lab",1.5],["Python for Data Science Lab",1.5],["Digital Electronics Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Discrete Mathematics and Linear Algebra",3],["Database Management System",3],["Full Stack Development",2],["Computer Network",3],["Operating System",3],["Computer Architecture and Microprocessor",2],["Database Systems Lab",1.5],["Full Stack Development Lab",1.5],["Microprocessor Lab",1.5],["R-Programming for Data Science",1.5],["SODECA",0.5]],"5":[["Design and Analysis of Algorithms",3],["Machine Learning",3],["Automata Theory and Compiler Design",3],["Artificial Intelligence",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Design and Analysis of Algorithms Lab",1],["Machine Learning Lab",1],["Compiler Design Lab",1],["Programming for Problem Solving-I Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Cloud Computing",2],["Internet of Things",3],["Deep Learning",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Internet of Things Lab",1],["Deep Learning Lab",1.5],["Image Processing Lab",1.5],["Advance Java Lab",1],["Programming for Problem Solving-II Lab",1],["SODECA",0.5]]},"CS-IOT":{"3":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Statistics and Probability Theory",3],["Data Structures and Algorithms",4],["Electronic System for IoT",3],["Software Engineering and Project Management",3],["Digital Electronics",3],["Data Structures and Algorithms Lab",1.5],["Programming in Java Lab",1.5],["Electronic System for IoT Lab",1.5],["Digital Electronics Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Discrete Mathematics and Linear Algebra",3],["Database Management System",3],["Data Analytics for IoT",2],["Computer Networks",3],["Operating System",3],["Computer Architecture and Microprocessor",2],["Database Systems Lab",1.5],["Network Programming Lab",1.5],["Microprocessor Lab",1.5],["Data Analytics and Visualization Lab",1.5],["SODECA",0.5]],"5":[["Embedded System Design",3],["Machine Learning",3],["Automata Theory and Compiler Design",3],["Artificial Intelligence",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Embedded System Design Lab",1],["Machine Learning Lab",1],["Compiler Design Lab",1],["Programming for Problem Solving-I Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Design and Analysis of Algorithms",3],["Internet of Things",3],["IoT with Cloud Computing",2],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Design and Analysis of Algorithms Lab",1],["Internet of Things Lab",1.5],["Deep Learning Lab",1.5],["Advance Java Lab",1],["Programming for Problem Solving-II Lab",1],["SODECA",0.5]]},"ECE":{"3":[["Linear Algebra and Numerical Analysis",4],["Technical Communication/ Managerial Economics and Financial Accounting",1],["Electronic Devices and Circuits",3],["Digital System Design",3],["Circuit Theory",4],["Data Structure and Algorithm",2],["Electronics Devices Lab",1.5],["Digital System Design Lab",1.5],["Circuit simulation and PCB design Lab",2],["Data Structure and Algorithm Lab",1],["Industry Training",1],["SODECA",0.5]],"4":[["Probablity and Stochastic Process",2],["Analog Electronics",3],["Signal and Systems",3],["Analog and Digital Communication",3],["Microprocessor and Microcontroller",3],["Electronics Measurement and Instrumentaion",2],["Technical Communication/ Managerial Economics and Financial Accounting",1],["Analog Electronics lab",1.5],["Python Programming Lab",1],["Analog and Digital Communication Lab",1.5],["Microprocessor and Microcontroller lab",1],["Electronics Measurement and Instrumentaion Lab",1],["SODECA",0.5]],"5":[["Microwave Theory and Techniques",3],["Control System",3],["Digital Signal Processing",3],["Power Electronics Information Theory and Coding",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["OOPs/JAVA Programming Lab",1],["Microwave Lab",1],["Digital Signal Processing Lab",1],["Power Electronics lab",1],["In-house/ Industry Training",2],["SODECA",0.5]],"6":[["CMOS VLSI Design",3],["Fiber Optic Communication",2],["Antenna and Wave Propagation",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Optical Communication & Quantum Computing Lab",1],["Antenna and RF lab",2],["VLSI Design Lab",1.5],["Internet of Things (IoT) Lab",1.5],["SODECA",0.5]]},"EE":{"3":[["Managerial Economics and Financial Accounting/Technical Communication",1],["Advanced Engineering Mathematics-I",3],["Electrical Measurement & Instrumentation",3],["Generation of Electrical Power",2],["Circuit Analysis-I",3],["Analog Electronics",2],["Electrical Machine-I",3],["Analog Electronics Lab",1.5],["Electrical Machine Lab-I",1.5],["Computer Programming Lab (C++)",1.5],["Electrical Circuit Design Lab",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting/Technical Communication",1],["Advanced Engineering Mathematics-III",3],["Circuit Analysis-II",3],["Signal and Systems",2],["Electrical Machine-II",3],["Power Electronics",3],["Digital Electronics",2],["Electrical Machine Lab-II",1.5],["MATLAB Programming Lab",1.5],["Digital Electronics Lab",1.5],["Electrical Measurement lab",1.5],["SODECA",0.5]],"5":[["Transmission & Distribution of Electrical Power",3],["Control System",3],["Microprocessor & Microcontroller",2],["Advanced Power Electronics",3],["One) Electrical Materials",3],["Open Elective (OEC)",3],["Power Electronics Lab",1],["Control System Lab",1],["Microprocessor & Microcontroller Lab",1],["Computer Based Power System Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Power System Engineering",3],["Switchgear and Protection",2],["Artificial Intelligence Techniques",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Power System Design lab",1.5],["Energy Systems Lab",1.5],["Embedded System and IOT Lab",1.5],["Python Lab",1.5],["SODECA",0.5]]},"CE":{"3":[["Managerial Economics and Financial Accounting/ Technical Communication",1],["Advanced Engineering Mathematics-I",4],["Strength of Materials",4],["Surveying",3],["Building Materials and Construction",3],["Engineering Geology",2],["Surveying Lab",1.5],["Professional Development Lab",1],["Geology Lab",1],["Building Planning and Drafting Lab-I",1.5],["Building Material Testing Lab",1],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting/ Technical Communication",1],["Advanced Engineering Mathematics-II",3],["Structural Analysis-I",3],["Fluid Mechanics and Hydraulic Engineering",4],["Concrete Technology",3],["Environmental Engineering",3],["Fluid Mechanics and Hydraulic Engineering Lab",1],["Concrete Lab",1.5],["Building Planning and Drafting Lab-II",1.5],["Environmental Engineering Lab",1],["Structural Engineering Lab",1],["SODECA",0.5]],"5":[["Structural Analysis-II",3],["Geotechnical Engineering",3],["Design of Reinforced Concrete Elements",3],["Highway and Traffic Engineering",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Geotechnical Engineering Lab I",1],["Concrete Structures Design",1],["Road Material Testing Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Design of Steel Structures",3],["Railway and Airport Engineering",3],["Water Resources Engineering Repair and Rehabilitation of Structures",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Steel Structures Design",1],["Water Resources Engineering Design",1],["Geotechnical Engineering Lab II",1],["Advanced Concrete Structures Design",1],["Estimating and Costing",1],["SODECA",0.5]]},"ME":{"3":[["Managerial Economics and Financial Accounting / Technical Communication",1],["Higher Engineering Mathematics",3],["Engineering Mechanics",3],["Engineering Thermodynamics",3],["Mechanics of Solids",4],["Materials Science and Engineering",3],["Basic Mechanical Engineering Lab",1.5],["Computer Aided Design Lab",1.5],["Materials Testing Lab",1.5],["Programming using MATLAB",1.5],["Industrial Training",1],["SODECA",0.5]],"4":[["Managerial Economics and Financial Accounting/ Technical Communication",1],["Data Analytics",3],["Digital Electronics",2],["Fluid Mechanics and Fluid Machines",4],["Manufacturing Processes",3],["Theory of Machines",4],["Digital Electronics lab",1],["Fluid Mechanics and Hydraulic Machines Lab",1.5],["Production Engineering Lab",2],["Theory of Machines Lab",1.5],["SODECA",0.5]],"5":[["Design of Machine Elements I",3],["Heat Transfer",3],["Manufacturing Technology",3],["Mechatronics & Robotics",2],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Heat Transfer Lab",1],["Machine Design Practice I",1],["Measurement & Metrology Lab",1],["Mechatronics & Robotics Lab",1],["Industrial Training",2],["SODECA",0.5]],"6":[["Design of Machine Elements II",3],["Industrial Engineering & Management",2],["Mechanical Vibrations",3],["Professional Elective (PEC)",3],["Professional Elective (PEC)",3],["Open Elective (OEC)",3],["Computer Integrated Manufacturing System Lab",1],["Data Analytics Lab",1],["Machine Design Practice II",1],["Thermal Engineering Lab I",1.5],["Vibration Lab",1.5],["SODECA",0.5]]}};
+  var BRANCHES = [['IT', 'Information Technology (IT)'], ['CS', 'Computer Science & Engg.'], ['CS-AI', 'CSE (AI)'], ['CS-DS', 'CSE (DS)'], ['CS-IOT', 'CSE (IoT)'], ['ECE', 'Electronics & Comm. (ECE)'], ['EE', 'Electrical Engg. (EE)'], ['CE', 'Civil Engg. (CE)'], ['ME', 'Mechanical Engg. (ME)']];
+  // Which "basic engineering" subject a branch gets in Sem I / Sem II (2026-27 first-year scheme). Students can change it.
+  var ENG1 = { 'IT': 'BEEE', 'CS': 'BEEE', 'CS-IOT': 'BEEE', 'ECE': 'BCE', 'EE': 'BCE', 'ME': 'BCE', 'CS-DS': 'BME', 'CS-AI': 'BME', 'CE': 'BME' };
+  var ENG2 = { 'CS-DS': 'BEEE', 'CS-AI': 'BEEE', 'ECE': 'BEEE', 'EE': 'BEEE', 'CE': 'BCE', 'IT': 'BME', 'CS': 'BME', 'CS-IOT': 'BME', 'ME': 'BME' };
+  var ENG = { BEEE: ['Basic Electrical & Electronics Engg.', 'BEEE Lab'], BCE: ['Basic Civil Engineering', 'Basic Civil Engg. Lab'], BME: ['Basic Mechanical Engineering', 'Manufacturing Practice Workshop'] };
+  function firstYear(sem, o) {
+    var phy = o.cycle === 'P', e = ENG[o.eng];
+    var rows = [
+      [sem === 1 ? 'Engineering Mathematics-I' : 'Engineering Mathematics-II', 4],
+      [phy ? 'Engineering Physics' : 'Engineering Chemistry', 4],
+      [phy ? 'Communication Skills' : 'Universal Human Values', 2]
+    ];
+    if (sem === 2) rows.push(['Innovation & Entrepreneurship', 1]);
+    rows.push([sem === 1 ? 'Computational Thinking and Programming' : 'Problem Solving using Object Oriented Paradigm', 2]);
+    rows.push([e[0], 2]);
+    rows.push([phy ? 'Engineering Physics Lab' : 'Engineering Chemistry Lab', 1]);
+    rows.push([phy ? 'Language Lab' : 'Universal Human Values Lab', 1]);
+    rows.push([sem === 1 ? 'C Programming Lab' : 'Object Oriented Programming Lab', 1]);
+    rows.push([e[1], 1]);
+    rows.push(['Computer Aided Engineering Graphics / Machine Drawing', 1.5]);
+    rows.push(['SODECA', 0.5]);
+    return rows;
+  }
+  function defaultsFY(sem) {
+    var b = state.branch || 'IT';
+    return { cycle: sem === 1 ? 'P' : 'C', eng: (sem === 1 ? ENG1 : ENG2)[b] || 'BEEE' };
+  }
+  // Rows a semester starts with (null = no template, e.g. Sem VII/VIII)
+  function templateFor(sem) {
+    if (sem <= 2) { state.fy = state.fy || {}; var o = state.fy[sem] || (state.fy[sem] = defaultsFY(sem)); return firstYear(sem, o); }
+    var b = PRE[state.branch || 'IT']; return b && b[sem] ? b[sem] : null;
+  }
+  var QUICK = [['Elective', 3], ['Lab', 1.5], ['Project', 6], ['Internship', 2], ['Seminar', 1]];
 
   var state = load();
+  state.branch = state.branch || (function () { try { var i = localStorage.getItem('syl_branch_v1'); return i !== null && BRANCHES[+i] ? BRANCHES[+i][0] : 'IT'; } catch (e) { return 'IT'; } })();
+  state.fy = state.fy || {};
   var cur = state.cur || 1;
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.sems) return s; } catch (e) {}
-    return { sems: {}, cur: 1, need: 166 };
+    return { sems: {}, cur: 1, need: 166, branch: 'IT', fy: {} };
   }
   function save() { state.cur = cur; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
@@ -219,16 +264,50 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
     $('semChips').querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { cur = +c.dataset.n; save(); renderAll(); }; });
   }
 
+  function fromTemplate(sem, keepGrades) {
+    var t = templateFor(sem), old = state.sems[sem] || [];
+    if (!t) return [];
+    return t.map(function (p, i) { return { n: p[0], c: p[1], g: keepGrades && old[i] ? (old[i].g || '') : '' }; });
+  }
+  function hasGrades(sem) { return (state.sems[sem] || []).some(function (r) { return r.g; }); }
+  function sylUrl(sem) {
+    var b = BR.filter(function (x) { return x[1] === state.branch; })[0] || BR[0], s = SCH[b[1]];
+    if (sem <= 2) return pdf('Syllabus_-_B_Tech_I_Year_2026-27');
+    return pdf(sem <= 4 ? b[2] : b[3]);
+  }
+
   function renderRows() {
-    var list = state.sems[cur] || (state.sems[cur] = []);
+    if (state.sems[cur] === undefined) state.sems[cur] = fromTemplate(cur, false);
+    var list = state.sems[cur];
     $('semTitle').textContent = 'Semester ' + ROMAN[cur - 1];
+
+    // First-year helper: Physics/Chemistry cycle and which basic-engineering subject this student has
+    var fy = $('fyBox');
+    if (cur <= 2) {
+      var o = state.fy[cur] || (state.fy[cur] = defaultsFY(cur));
+      fy.hidden = false;
+      fy.innerHTML = '<div><label>Is sem mein</label><select id="fyCycle"><option value="P"' + (o.cycle === 'P' ? ' selected' : '') + '>Physics cycle</option><option value="C"' + (o.cycle === 'C' ? ' selected' : '') + '>Chemistry cycle</option></select></div>' +
+        '<div><label>Engineering subject</label><select id="fyEng"><option value="BEEE"' + (o.eng === 'BEEE' ? ' selected' : '') + '>BEEE (Electrical)</option><option value="BCE"' + (o.eng === 'BCE' ? ' selected' : '') + '>BCE (Civil)</option><option value="BME"' + (o.eng === 'BME' ? ' selected' : '') + '>BME (Mech.)</option></select></div>' +
+        '<p>Physics cycle = Physics + Communication Skills. Chemistry cycle = Chemistry + Human Values. Apne semester ke hisaab se chuno, subjects aur labs badal jayenge.</p>';
+      $('fyCycle').onchange = function () {
+        o.cycle = this.value;
+        var other = cur === 1 ? 2 : 1;   // the other semester gets the opposite cycle
+        state.fy[other] = state.fy[other] || defaultsFY(other);
+        state.fy[other].cycle = this.value === 'P' ? 'C' : 'P';
+        state.sems[cur] = fromTemplate(cur, true);
+        if (state.sems[other] !== undefined) state.sems[other] = fromTemplate(other, true);
+        save(); renderAll();
+      };
+      $('fyEng').onchange = function () { o.eng = this.value; state.sems[cur] = fromTemplate(cur, true); save(); renderAll(); };
+    } else { fy.hidden = true; }
+
     $('rows').innerHTML = list.length ? list.map(function (r, i) {
       return '<div class="sub">' +
-        '<input class="nm" data-i="' + i + '" data-k="n" placeholder="Subject (optional)" value="' + esc(r.n || '') + '">' +
+        '<input class="nm" data-i="' + i + '" data-k="n" placeholder="Subject ka naam" value="' + esc(r.n || '') + '">' +
         '<div><span class="lbl">Credit</span><input data-i="' + i + '" data-k="c" type="number" min="0" step="0.5" value="' + (r.c === 0 ? 0 : r.c) + '" aria-label="Credit"></div>' +
         '<div><span class="lbl">Grade</span><select data-i="' + i + '" data-k="g" aria-label="Grade"><option value="">—</option>' + GRADES.map(function (g) { return '<option' + (r.g === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div>' +
         '<button class="x" data-del="' + i + '" aria-label="Remove" style="align-self:end;height:38px">×</button></div>';
-    }).join('') : '<p class="hint" style="margin:8px 0 0">Abhi koi subject nahi. "+ Subject" dabao' + (IT[cur] ? ' ya IT ke subjects load karo.' : '.') + '</p>';
+    }).join('') : '<p class="hint" style="margin:8px 0 0">' + (templateFor(cur) ? 'Saare subjects hata diye. "Default subjects" se wapas aa jayenge.' : 'Is semester ka scheme official site par abhi nahi hai. Neeche se subject jodo, ya "+ Subject" dabao.') + '</p>';
     $('rows').querySelectorAll('[data-k]').forEach(function (el) {
       el.oninput = el.onchange = function () {
         var r = list[+el.dataset.i], k = el.dataset.k;
@@ -237,7 +316,14 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
       };
     });
     $('rows').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { list.splice(+b.dataset.del, 1); save(); renderAll(); }; });
-    $('loadPreset').hidden = !IT[cur];
+    $('quick').innerHTML = QUICK.map(function (q, i) { return '<button data-q="' + i + '">+ ' + q[0] + ' (' + q[1] + ')</button>'; }).join('');
+    $('quick').querySelectorAll('[data-q]').forEach(function (b) {
+      b.onclick = function () { var q = QUICK[+b.dataset.q]; list.push({ n: q[0], c: q[1], g: '' }); save(); renderAll(); };
+    });
+    $('resetSem').hidden = !templateFor(cur);
+    $('semSyl').href = sylUrl(cur);
+    $('semSyl').textContent = cur <= 2 ? '1st yr syllabus' : (cur <= 6 ? 'Syllabus PDF' : 'Syllabus (jab aaye)');
+    $('semSyl').hidden = cur > 6;
   }
 
   function renderSummary() {
@@ -279,11 +365,7 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
   }
 
   $('addRow').onclick = function () { (state.sems[cur] = state.sems[cur] || []).push({ n: '', c: 3, g: '' }); save(); renderAll(); };
-  $('clearSem').onclick = function () { state.sems[cur] = []; save(); renderAll(); };
-  $('loadPreset').onclick = function () {
-    state.sems[cur] = IT[cur].map(function (p) { return { n: p[0], c: p[1], g: '' }; });
-    save(); renderAll();
-  };
+  $('resetSem').onclick = function () { state.sems[cur] = fromTemplate(cur, true); save(); renderAll(); };
   $('needCred').onchange = function () { state.need = Math.max(1, parseFloat(this.value) || 166); $('tgtCred').value = state.need; save(); renderSummary(); };
 
   // --- target planner ---
@@ -299,6 +381,7 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
     return '<span class="pill ok">Ho jayega</span>';
   }
   function renderTarget() {
+    renderNext();
     var total = parseFloat($('tgtCred').value) || 166, tg = parseFloat($('tgtCgpa').value) || 0;
     var t = totals();
     if (!t.cr) { $('tgtOut').innerHTML = 'Pehle CGPA tab mein kam se kam ek semester ke grades bharo.'; $('tgtTable').innerHTML = ''; return; }
@@ -313,6 +396,35 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
       return '<tr><td>' + g.toFixed(1) + '</td><td>' + (n > 10 ? '>10' : Math.max(n, 0).toFixed(2)) + '</td><td>' + verdict(n) + '</td></tr>';
     }).join('');
   }
+  function isLabRow(n) { return /lab|workshop|training|project|seminar|internship|sodeca/i.test(n || ''); }
+  function renderNext() {
+    var t = totals(), last = 0;
+    for (var i = 1; i <= 8; i++) if (calc(state.sems[i]).cr > 0) last = i;
+    var out = $('nextPlan');
+    if (!t.cr) { out.innerHTML = '<div class="insight">Pehle kam se kam ek semester ke grades bharo.</div>'; return; }
+    var ns = last + 1;
+    if (ns > 8) { out.innerHTML = '<div class="insight">Saare 8 semester ho gaye. Final CGPA: <b>' + f2(t.cgpa) + '</b></div>'; return; }
+    var rows = state.sems[ns] && state.sems[ns].length ? state.sems[ns] : (templateFor(ns) || []).map(function (p) { return { n: p[0], c: p[1] }; });
+    var nc = 0, lab = 0;
+    rows.forEach(function (r) { if (r.c > 0) { nc += r.c; if (isLabRow(r.n)) lab += r.c; } });
+    if (!nc) nc = 22; // typical semester when the scheme is not published yet
+    var th = nc - lab;
+    $('nextTitle').textContent = 'Agle semester (Sem ' + ROMAN[ns - 1] + ') ka plan';
+    var goals = [0.10, 0.25, 0.50], html = '<p class="hint">Sem ' + ROMAN[ns - 1] + ': ' + nc + ' credits' + (lab ? ' (theory ' + th + ', lab/practical ' + lab + ')' : '') + '. Abhi CGPA <b>' + f2(t.cgpa) + '</b>.</p>';
+    html += goals.map(function (g) {
+      var target = t.cgpa + g, need = (target * (t.cr + nc) - t.pts) / nc;
+      var cls = need > 10 ? 'hard' : need > 8.5 ? 'hard' : need > 7.5 ? 'mid' : 'ok';
+      var line;
+      if (need > 10) line = 'Ek semester mein itna badhna possible nahi.';
+      else {
+        var labGp = Math.min(10, Math.max(8, need)), thNeed = th ? (need * nc - lab * 9) / th : need;
+        line = 'Labs mein A+ (9) lo to theory mein average <b>' + (thNeed > 10 ? '10+' : thNeed.toFixed(1)) + '</b> chahiye' + (thNeed <= 10 ? ' (' + gradeFor(thNeed) + ' ke aaspaas)' : '') + '.';
+      }
+      return '<div style="padding:10px 0;border-top:1px solid var(--card-border)"><b>CGPA +' + g.toFixed(2) + ' → ' + target.toFixed(2) + '</b> <span class="pill ' + cls + '">SGPA ' + (need > 10 ? '>10' : Math.max(need, 0).toFixed(2)) + '</span><div class="insight" style="margin-top:4px">' + line + '</div></div>';
+    }).join('');
+    out.innerHTML = html;
+  }
+  function gradeFor(gp) { return gp >= 9.5 ? 'O' : gp >= 8.5 ? 'A+' : gp >= 7.5 ? 'A' : gp >= 6.5 ? 'B+' : gp >= 5.5 ? 'B' : 'C'; }
   $('tgtCgpa').oninput = $('tgtCred').oninput = renderTarget;
 
   // --- syllabus hub (links from skit.ac.in/academics/syllabus.html) ---
@@ -343,16 +455,23 @@ h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted)
   function pair(label, sch, syl, main) {
     return '<h3>' + label + '</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf(sch) + '">Scheme</a><a class="link' + (main ? ' main' : '') + '" target="_blank" rel="noopener" href="' + pdf(syl) + '">Syllabus</a></div>';
   }
-  $('branch').innerHTML = BR.map(function (b, i) { return '<option value="' + i + '">' + esc(b[0]) + '</option>'; }).join('');
+  function fillBranch(sel) { sel.innerHTML = BRANCHES.map(function (b) { return '<option value="' + b[0] + '">' + esc(b[1]) + '</option>'; }).join(''); sel.value = state.branch; }
   function renderSyl() {
-    var b = BR[+$('branch').value], s = SCH[b[1]];
+    var b = BR.filter(function (x) { return x[1] === state.branch; })[0] || BR[0], s = SCH[b[1]];
     $('synLinks').innerHTML =
       pair('1st Year (Sem I–II, sabke liye)', 'Scheme-BTech_I_year_2026-27', 'Syllabus_-_B_Tech_I_Year_2026-27', false) +
       pair('2nd Year (Sem III–IV)', s[0], b[2], true) +
       pair('3rd Year (Sem V–VI)', s[1], b[3], true);
   }
-  $('branch').onchange = function () { try { localStorage.setItem('syl_branch_v1', this.value); } catch (e) {} renderSyl(); };
-  try { var sb = localStorage.getItem('syl_branch_v1'); if (sb !== null && BR[+sb]) $('branch').value = sb; } catch (e) {}
+  function setBranch(v) {
+    state.branch = v;
+    // semesters with no grades yet follow the new branch; semesters you already graded are left alone
+    for (var n = 1; n <= 8; n++) if (!hasGrades(n)) delete state.sems[n];
+    save(); $('branch').value = v; $('myBranch').value = v; renderSyl(); renderAll();
+  }
+  fillBranch($('branch')); fillBranch($('myBranch'));
+  $('branch').onchange = function () { setBranch(this.value); };
+  $('myBranch').onchange = function () { setBranch(this.value); };
   $('extraLinks').innerHTML =
     '<h3 style="margin-top:0">Open Elective</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf('V_SEM_OPEN_ELECTIVE_SYLLABUS') + '">Sem V</a><a class="link" target="_blank" rel="noopener" href="' + pdf('VI_SEM_OPEN_ELECTIVE_SYLLABUS') + '">Sem VI</a></div>' +
     '<h3>Minor Degree</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf('Syllabus_Minor_Degree_Robotics') + '">Robotics</a><a class="link" target="_blank" rel="noopener" href="' + pdf('Syllabus_Minor_Degree_AI__ML') + '">AI &amp; ML</a></div>';
