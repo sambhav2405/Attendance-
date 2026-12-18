@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CGPA & Syllabus - Academic Pro</title>
+<meta name="theme-color" content="#F2674A">
+<link rel="icon" type="image/jpeg" href="unnamed.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow column, three tabs (CGPA / Target / Syllabus), semester chips, compact subject rows. */
+:root {
+  --bg: #FFEEDE; --card: #FFFBF7; --card-border: rgba(178,92,66,.16); --text: #4A2A22; --muted: #8A6A5E;
+  --accent: #F2674A; --accent-ink: #fff; --teal: #22B59A; --good: #10b981; --bad: #ef4444; --input: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151f; --card: #1c2030; --card-border: rgba(255,255,255,.12); --text: #F5EFEA; --muted: #B8A9A2;
+    --accent: #FF7A5E; --input: #121624; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151f; --card: #1c2030; --card-border: rgba(255,255,255,.12); --text: #F5EFEA; --muted: #B8A9A2;
+  --accent: #FF7A5E; --input: #121624; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Poppins', system-ui, sans-serif; }
+.wrap { max-width: 520px; margin: 0 auto; padding-block: 16px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+header a.back { text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--card-border); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; flex: none; }
+header h1 { font-size: 1.15rem; margin: 0; font-weight: 800; }
+header small { display: block; color: var(--muted); font-weight: 600; font-size: .75rem; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 5px; margin-bottom: 14px; }
+.tab { border: none; background: none; padding: 10px 4px; border-radius: 12px; font: inherit; font-weight: 700; font-size: .82rem; color: var(--muted); cursor: pointer; }
+.tab.active { background: var(--accent); color: var(--accent-ink); }
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: 20px; padding: 16px; margin-bottom: 14px; }
+.sem-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 14px; }
+.chip { border: 1.5px solid var(--card-border); background: var(--card); color: var(--muted); border-radius: 12px; padding: 9px 0; font: inherit; font-weight: 800; font-size: .8rem; cursor: pointer; position: relative; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip.filled::after { content: ''; position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+.sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; }
+.stat b { display: block; font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.stat span { font-size: .7rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+.bar { height: 10px; border-radius: 10px; background: var(--bg); overflow: hidden; margin: 12px 0 4px; }
+.bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--teal)); width: 0; transition: width .4s; }
+.bar-note { font-size: .75rem; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sub { border-top: 1px solid var(--card-border); padding: 12px 0; display: grid; grid-template-columns: 1fr 1fr 30px; gap: 8px; align-items: center; }
+.sub:first-of-type { border-top: none; }
+.sub input, .sub select, .field input, .field select { width: 100%; min-width: 0; padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--card-border); background: var(--input); color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; }
+.sub .nm { grid-column: 1 / -1; font-weight: 700; }
+.sub .lbl { display: block; font-size: .65rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.sub .x { border: none; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 0; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btn { border: none; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: .8rem; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: none; border: 1.5px solid var(--card-border); color: var(--text); }
+.hint { font-size: .78rem; color: var(--muted); font-weight: 600; line-height: 1.5; margin: 0 0 12px; }
+.field { display: grid; gap: 6px; margin-bottom: 12px; }
+.field label { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { text-align: left; padding: 9px 6px; border-top: 1px solid var(--card-border); font-weight: 600; }
+th { font-size: .68rem; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); border-top: none; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; }
+.pill.ok { background: rgba(16,185,129,.16); color: var(--good); }
+.pill.hard { background: rgba(239,68,68,.14); color: var(--bad); }
+.pill.mid { background: rgba(245,158,11,.18); color: #d97706; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.link { display: block; text-align: center; text-decoration: none; padding: 11px 6px; border-radius: 12px; font-weight: 700; font-size: .82rem; border: 1.5px solid var(--card-border); color: var(--text); background: var(--bg); }
+.link.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+h2 { font-size: .95rem; margin: 0 0 10px; font-weight: 800; }
+h3 { font-size: .8rem; margin: 14px 0 8px; font-weight: 800; color: var(--muted); letter-spacing: .6px; text-transform: uppercase; }
+.insight { font-size: .82rem; font-weight: 600; line-height: 1.6; color: var(--text); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html" aria-label="Back to attendance">←</a>
+    <div><h1>CGPA &amp; Syllabus</h1><small>SKIT Jaipur · grades saved on this device</small></div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="cgpa">CGPA</button>
+    <button class="tab" data-tab="target">Target</button>
+    <button class="tab" data-tab="syllabus">Syllabus</button>
+  </div>
+
+  <!-- ===== CGPA ===== -->
+  <section id="tab-cgpa">
+    <div class="sem-row" id="semChips"></div>
+
+    <div class="card">
+      <div class="sum">
+        <div class="stat"><b id="sgpa">–</b><span id="sgpaLabel">SGPA (Sem I)</span></div>
+        <div class="stat"><b id="cgpa">–</b><span>CGPA (overall)</span></div>
+      </div>
+      <div class="bar"><div id="credBar"></div></div>
+      <div class="bar-note"><span id="credNote">0 credits counted</span><span>Degree needs <input id="needCred" type="number" min="1" step="1" value="166" style="width:58px;padding:3px 6px;border-radius:8px;border:1.5px solid var(--card-border);background:var(--input);color:var(--text);font:inherit;font-weight:700;"> credits</span></div>
+    </div>
+
+    <div class="card">
+      <h2 id="semTitle">Semester I</h2>
+      <p class="hint" id="semHint">Har subject ke credit aur grade chuno. Jis subject ka grade khali hai wo count nahi hota.</p>
+      <div id="rows"></div>
+      <div class="btns">
+        <button class="btn" id="addRow">+ Subject</button>
+        <button class="btn ghost" id="loadPreset" hidden>Load IT subjects</button>
+        <button class="btn ghost" id="clearSem">Clear</button>
+      </div>
+    </div>
+
+    <div class="card" id="insightCard" hidden>
+      <h2>Quick insight</h2>
+      <div class="insight" id="insight"></div>
+    </div>
+
+    <div class="card">
+      <h2>Semester history</h2>
+      <table><thead><tr><th>Sem</th><th>Credits</th><th>SGPA</th><th>CGPA</th></tr></thead><tbody id="hist"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ===== TARGET ===== -->
+  <section id="tab-target" hidden>
+    <div class="card">
+      <h2>Mujhe kitna SGPA chahiye?</h2>
+      <p class="hint">Ab tak ke credits aur points CGPA tab se aate hain. Baaki bache credits mein average SGPA kitna chahiye wo yahan dikhega.</p>
+      <div class="two">
+        <div class="field"><label for="tgtCgpa">Target CGPA</label><input id="tgtCgpa" type="number" min="0" max="10" step="0.1" value="7.5"></div>
+        <div class="field"><label for="tgtCred">Total degree credits</label><input id="tgtCred" type="number" min="1" step="1" value="166"></div>
+      </div>
+      <div id="tgtOut" class="insight"></div>
+    </div>
+    <div class="card">
+      <h2>Alag-alag targets</h2>
+      <table><thead><tr><th>Target</th><th>Baaki SGPA</th><th>Kaisa hai</th></tr></thead><tbody id="tgtTable"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ===== SYLLABUS ===== -->
+  <section id="tab-syllabus" hidden>
+    <div class="card">
+      <h2>Branch chuno</h2>
+      <div class="field"><label for="branch">Branch</label><select id="branch"></select></div>
+      <div id="synLinks"></div>
+    </div>
+    <div class="card">
+      <h2>Aur bhi</h2>
+      <div id="extraLinks"></div>
+      <p class="hint" style="margin-top:12px">Saare links SKIT ke official site se hain. Naya scheme aane par wahi page dekhna: <a href="https://www.skit.ac.in/academics/syllabus.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">skit.ac.in/academics/syllabus</a></p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // --- theme: follow the main app's saved choice ---
+  try {
+    var t = localStorage.getItem('theme');
+    if (t) document.documentElement.setAttribute('data-theme', (t === 'dark' || /-dark$/.test(t)) ? 'dark' : 'light');
+  } catch (e) {}
+
+  var GP = { 'O': 10, 'A+': 9, 'A': 8, 'B+': 7, 'B': 6, 'C': 5, 'P': 4, 'F': 0 };
+  var GRADES = ['O', 'A+', 'A', 'B+', 'B', 'C', 'P', 'F'];
+  var ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+  var KEY = 'cgpa_tracker_v1';
+
+  // Subjects + credits taken from the SKIT B.Tech IT scheme / marksheets (2024 batch). No grades here.
+  var IT = {
+    1: [['Engineering Mathematics-I', 4], ['Engineering Chemistry', 4], ['Universal Human Values', 2], ['Computational Thinking and Programming', 2], ['Basic Mechanical Engineering', 2], ['Engineering Chemistry Lab', 1], ['Universal Human Values Lab', 1], ['C Programming Lab', 1], ['Manufacturing Practice Workshop', 1], ['Computer Aided Engineering Graphics', 1.5], ['SODECA', 0.5]],
+    3: [['Technical Communication', 1], ['Statistics and Probability Theory', 3], ['Data Structures and Algorithms', 4], ['Operating System', 3], ['Software Engineering and Project Management', 3], ['Digital Electronics', 3], ['Data Structures and Algorithms Lab', 1.5], ['Programming in Java Lab', 1.5], ['Software Engineering Lab', 1.5], ['Digital Electronics Lab', 1.5], ['Industrial Training', 1], ['SODECA', 0.5]],
+    4: [['Managerial Economics and Financial Accounting', 1], ['Database Management System', 3], ['Theory of Computation', 3], ['Computer Networks', 3], ['Artificial Intelligence', 2], ['Computer Architecture and Microprocessor', 2], ['Discrete Mathematics and Linear Algebra', 3], ['Database Systems Lab', 1.5], ['Network Programming Lab', 1.5], ['Web Development Lab', 1.5], ['Data Analytics and Visualization Lab', 1.5], ['SODECA', 0.5]],
+    5: [['Design and Analysis of Algorithms', 3], ['Machine Learning', 3], ['MERN Stack', 3], ['Cloud Computing', 2], ['Professional Elective (PEC)', 3], ['Open Elective (OEC)', 3], ['Design and Analysis of Algorithms Lab', 1], ['Machine Learning Lab', 1], ['MERN Stack Lab', 1], ['Advance Java Lab', 1], ['Industrial Training', 2], ['SODECA', 0.5]],
+    6: [['DevOps Engineering', 2], ['Compiler Design', 3], ['Image Processing', 3], ['Professional Elective 1 (PEC)', 3], ['Professional Elective 2 (PEC)', 3], ['Open Elective (OEC)', 3], ['DevOps Engineering Lab', 1], ['Competitive Programming Lab', 1], ['Deep Learning Lab', 1.5], ['Image Processing Lab', 1.5], ['Lab / Project (ITUP624)', 1], ['SODECA', 0.5]]
+  };
+
+  var state = load();
+  var cur = state.cur || 1;
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.sems) return s; } catch (e) {}
+    return { sems: {}, cur: 1, need: 166 };
+  }
+  function save() { state.cur = cur; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function calc(list) {
+    var pts = 0, cr = 0, earned = 0;
+    (list || []).forEach(function (r) {
+      if (r.g && GP[r.g] !== undefined && r.c > 0) { pts += r.c * GP[r.g]; cr += r.c; if (r.g !== 'F') earned += r.c; }
+    });
+    return { pts: pts, cr: cr, earned: earned, sgpa: cr ? pts / cr : null };
+  }
+  function totals(upTo) {
+    var pts = 0, cr = 0, earned = 0;
+    for (var i = 1; i <= (upTo || 8); i++) { var c = calc(state.sems[i]); pts += c.pts; cr += c.cr; earned += c.earned; }
+    return { pts: pts, cr: cr, earned: earned, cgpa: cr ? pts / cr : null };
+  }
+  function f2(n) { return n == null ? '–' : n.toFixed(2); }
+
+  // --- tabs ---
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+      ['cgpa', 'target', 'syllabus'].forEach(function (t) { $('tab-' + t).hidden = (t !== b.dataset.tab); });
+      if (b.dataset.tab === 'target') renderTarget();
+      location.hash = b.dataset.tab;
+    };
+  });
+
+  // --- semester chips ---
+  function renderChips() {
+    $('semChips').innerHTML = ROMAN.map(function (r, i) {
+      var n = i + 1, filled = calc(state.sems[n]).cr > 0;
+      return '<button class="chip' + (n === cur ? ' active' : '') + (filled ? ' filled' : '') + '" data-n="' + n + '">' + r + '</button>';
+    }).join('');
+    $('semChips').querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { cur = +c.dataset.n; save(); renderAll(); }; });
+  }
+
+  function renderRows() {
+    var list = state.sems[cur] || (state.sems[cur] = []);
+    $('semTitle').textContent = 'Semester ' + ROMAN[cur - 1];
+    $('rows').innerHTML = list.length ? list.map(function (r, i) {
+      return '<div class="sub">' +
+        '<input class="nm" data-i="' + i + '" data-k="n" placeholder="Subject (optional)" value="' + esc(r.n || '') + '">' +
+        '<div><span class="lbl">Credit</span><input data-i="' + i + '" data-k="c" type="number" min="0" step="0.5" value="' + (r.c === 0 ? 0 : r.c) + '" aria-label="Credit"></div>' +
+        '<div><span class="lbl">Grade</span><select data-i="' + i + '" data-k="g" aria-label="Grade"><option value="">—</option>' + GRADES.map(function (g) { return '<option' + (r.g === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div>' +
+        '<button class="x" data-del="' + i + '" aria-label="Remove" style="align-self:end;height:38px">×</button></div>';
+    }).join('') : '<p class="hint" style="margin:8px 0 0">Abhi koi subject nahi. "+ Subject" dabao' + (IT[cur] ? ' ya IT ke subjects load karo.' : '.') + '</p>';
+    $('rows').querySelectorAll('[data-k]').forEach(function (el) {
+      el.oninput = el.onchange = function () {
+        var r = list[+el.dataset.i], k = el.dataset.k;
+        r[k] = k === 'c' ? (parseFloat(el.value) || 0) : el.value;
+        save(); renderSummary();
+      };
+    });
+    $('rows').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { list.splice(+b.dataset.del, 1); save(); renderAll(); }; });
+    $('loadPreset').hidden = !IT[cur];
+  }
+
+  function renderSummary() {
+    var s = calc(state.sems[cur]), t = totals();
+    $('sgpa').textContent = f2(s.sgpa);
+    $('sgpaLabel').textContent = 'SGPA (Sem ' + ROMAN[cur - 1] + ')';
+    $('cgpa').textContent = f2(t.cgpa);
+    var need = state.need || 166;
+    $('needCred').value = need;
+    $('credBar').style.width = Math.min(100, t.earned / need * 100) + '%';
+    $('credNote').textContent = t.earned + ' / ' + need + ' credits earned';
+    // history
+    var rows = '', run = { pts: 0, cr: 0 };
+    for (var i = 1; i <= 8; i++) {
+      var c = calc(state.sems[i]);
+      if (!c.cr) continue;
+      run.pts += c.pts; run.cr += c.cr;
+      rows += '<tr><td>' + ROMAN[i - 1] + '</td><td>' + c.cr + '</td><td>' + f2(c.sgpa) + '</td><td>' + f2(run.pts / run.cr) + '</td></tr>';
+    }
+    $('hist').innerHTML = rows || '<tr><td colspan="4" style="color:var(--muted)">Grades bharoge to history yahan dikhegi.</td></tr>';
+    renderInsight();
+    renderChips();
+  }
+
+  function renderInsight() {
+    var list = (state.sems[cur] || []).filter(function (r) { return r.g && GP[r.g] !== undefined && r.c > 0; });
+    var card = $('insightCard');
+    if (list.length < 3) { card.hidden = true; return; }
+    card.hidden = false;
+    var s = calc(list), avg = s.sgpa;
+    var sorted = list.slice().sort(function (a, b) { return (GP[a.g] * a.c) - (GP[b.g] * b.c); });
+    // the subject whose upgrade by one grade point adds the most to SGPA = highest credit among the lowest grades
+    var best = list.slice().filter(function (r) { return GP[r.g] < 10; }).sort(function (a, b) { return (b.c * (10 - GP[b.g])) - (a.c * (10 - GP[a.g])); })[0];
+    var lowCount = list.filter(function (r) { return GP[r.g] <= 5 && r.c >= 2; }).length;
+    var out = '📊 Is semester ka SGPA <b>' + f2(avg) + '</b>.';
+    if (best) out += '<br>⬆️ Sabse zyada fayda: <b>' + esc(best.n || 'koi subject') + '</b> (' + best.c + ' credit) mein ek grade badhne se SGPA ~<b>+' + (best.c / s.cr).toFixed(2) + '</b> badhta.';
+    if (lowCount) out += '<br>⚠️ ' + lowCount + ' bade subject (2+ credit) mein C ya kam hai. Wahi CGPA kheench rahe hain.';
+    $('insight').innerHTML = out;
+  }
+
+  $('addRow').onclick = function () { (state.sems[cur] = state.sems[cur] || []).push({ n: '', c: 3, g: '' }); save(); renderAll(); };
+  $('clearSem').onclick = function () { state.sems[cur] = []; save(); renderAll(); };
+  $('loadPreset').onclick = function () {
+    state.sems[cur] = IT[cur].map(function (p) { return { n: p[0], c: p[1], g: '' }; });
+    save(); renderAll();
+  };
+  $('needCred').onchange = function () { state.need = Math.max(1, parseFloat(this.value) || 166); $('tgtCred').value = state.need; save(); renderSummary(); };
+
+  // --- target planner ---
+  function needed(target, total) {
+    var t = totals(), left = total - t.cr;
+    if (left <= 0) return { left: left, sgpa: null };
+    return { left: left, sgpa: (target * total - t.pts) / left };
+  }
+  function verdict(x) {
+    if (x > 10) return '<span class="pill hard">Mushkil</span>';
+    if (x > 8.5) return '<span class="pill hard">Bahut tough</span>';
+    if (x > 7.5) return '<span class="pill mid">Mehnat chahiye</span>';
+    return '<span class="pill ok">Ho jayega</span>';
+  }
+  function renderTarget() {
+    var total = parseFloat($('tgtCred').value) || 166, tg = parseFloat($('tgtCgpa').value) || 0;
+    var t = totals();
+    if (!t.cr) { $('tgtOut').innerHTML = 'Pehle CGPA tab mein kam se kam ek semester ke grades bharo.'; $('tgtTable').innerHTML = ''; return; }
+    var r = needed(tg, total);
+    if (r.sgpa === null) { $('tgtOut').innerHTML = 'Saare credits ho chuke hain. Final CGPA: <b>' + f2(t.cgpa) + '</b>.'; return; }
+    $('tgtOut').innerHTML = 'Abhi: <b>' + f2(t.cgpa) + '</b> CGPA, <b>' + t.cr + '</b> credits. Baaki <b>' + r.left + '</b> credits.<br>' +
+      (r.sgpa > 10 ? '❌ ' + tg + ' CGPA ab possible nahi (chahiye ' + r.sgpa.toFixed(2) + ' SGPA).' :
+        r.sgpa <= 0 ? '✅ Target pehle hi safe hai.' :
+        '🎯 ' + tg + ' CGPA ke liye baaki semesters mein average SGPA <b>' + r.sgpa.toFixed(2) + '</b> chahiye.');
+    $('tgtTable').innerHTML = [7, 7.5, 8, 8.5, 9].map(function (g) {
+      var n = needed(g, total).sgpa;
+      return '<tr><td>' + g.toFixed(1) + '</td><td>' + (n > 10 ? '>10' : Math.max(n, 0).toFixed(2)) + '</td><td>' + verdict(n) + '</td></tr>';
+    }).join('');
+  }
+  $('tgtCgpa').oninput = $('tgtCred').oninput = renderTarget;
+
+  // --- syllabus hub (links from skit.ac.in/academics/syllabus.html) ---
+  var B = 'https://www.skit.ac.in/images/';
+  var BR = [
+    ['Information Technology (IT)', 'IT', 'Syllabus_IT_BTech_IIYr', 'Syllabus_IT_BTech_IIIYr'],
+    ['Computer Science & Engineering', 'CS', 'Syllabus_CS_BTech_IIYr', 'Syllabus_CS_BTech_IIIYr'],
+    ['CSE (AI)', 'CS-AI', 'Syllabus_CSAI_BTech_IIYr', 'Syllabus_CSAI_BTech_IIIYr'],
+    ['CSE (DS)', 'CS-DS', 'Syllabus_CSDS_BTech_IIYr', 'Syllabus_CSDS_BTech_IIIYr'],
+    ['CSE (IoT)', 'CS-IOT', '2nd_Year_Detailed_Syllabus_CSEIoT', 'Syllabus_CSIOT_BTech_IIIYr'],
+    ['Electronics & Communication (ECE)', 'ECE', 'Syllabus_EC_BTech_IIYr', 'Syllabus_EC_BTech_IIIYr'],
+    ['Electrical Engineering (EE)', 'EE', 'Syllabus_EE_BTech_IIYr', 'Syllabus_EE_BTech_IIIYr'],
+    ['Civil Engineering (CE)', 'CE', 'Syllabus_CE_BTech_II_Yr', 'Syllabus_CE_BTech_III_Yr'],
+    ['Mechanical Engineering (ME)', 'ME', 'Syllabus_ME_BTech_IIYr', 'Syllabus_ME_BTech_IIIYr']
+  ];
+  var SCH = {
+    'IT': ['Scheme_IT_BTech_IT_II_Yr', 'Scheme_IT_BTech_IT_III_Yr'],
+    'CS': ['Scheme_CS_BTech_CS_II_Yr', 'Scheme_CS_BTech_CS_III_Yr'],
+    'CS-AI': ['Scheme_CS_BTech_CS-AI_II_Yr', 'Scheme_CS_BTech_CS-AI_III_Yr'],
+    'CS-DS': ['Scheme_CS_BTech_CS-DS_II_Yr', 'Scheme_CS_BTech_CS-DS_III_Yr'],
+    'CS-IOT': ['Scheme_CS_BTech_CS-IOT_II_Yr', 'Scheme_CS_BTech_CS-IOT_III_Yr'],
+    'ECE': ['Scheme_ECE_BTech_II_Yr', 'Scheme_ECE_BTech_V-VI_SEM'],
+    'EE': ['Scheme_EE_BTech_EE_II_Yr', 'Scheme_EE_BTech_EE_III_Yr'],
+    'CE': ['Scheme_CE_BTech_CE_III-IV_SEM', 'Scheme_CE_BTech_CE_V-VI_SEM'],
+    'ME': ['Scheme_ME_BTech_II_Yr', 'Scheme_ME_BTech_III_Yr']
+  };
+  function pdf(n) { return B + n + '.pdf'; }
+  function pair(label, sch, syl, main) {
+    return '<h3>' + label + '</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf(sch) + '">Scheme</a><a class="link' + (main ? ' main' : '') + '" target="_blank" rel="noopener" href="' + pdf(syl) + '">Syllabus</a></div>';
+  }
+  $('branch').innerHTML = BR.map(function (b, i) { return '<option value="' + i + '">' + esc(b[0]) + '</option>'; }).join('');
+  function renderSyl() {
+    var b = BR[+$('branch').value], s = SCH[b[1]];
+    $('synLinks').innerHTML =
+      pair('1st Year (Sem I–II, sabke liye)', 'Scheme-BTech_I_year_2026-27', 'Syllabus_-_B_Tech_I_Year_2026-27', false) +
+      pair('2nd Year (Sem III–IV)', s[0], b[2], true) +
+      pair('3rd Year (Sem V–VI)', s[1], b[3], true);
+  }
+  $('branch').onchange = function () { try { localStorage.setItem('syl_branch_v1', this.value); } catch (e) {} renderSyl(); };
+  try { var sb = localStorage.getItem('syl_branch_v1'); if (sb !== null && BR[+sb]) $('branch').value = sb; } catch (e) {}
+  $('extraLinks').innerHTML =
+    '<h3 style="margin-top:0">Open Elective</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf('V_SEM_OPEN_ELECTIVE_SYLLABUS') + '">Sem V</a><a class="link" target="_blank" rel="noopener" href="' + pdf('VI_SEM_OPEN_ELECTIVE_SYLLABUS') + '">Sem VI</a></div>' +
+    '<h3>Minor Degree</h3><div class="links"><a class="link" target="_blank" rel="noopener" href="' + pdf('Syllabus_Minor_Degree_Robotics') + '">Robotics</a><a class="link" target="_blank" rel="noopener" href="' + pdf('Syllabus_Minor_Degree_AI__ML') + '">AI &amp; ML</a></div>';
+
+  function renderAll() { renderRows(); renderSummary(); }
+  $('tgtCred').value = state.need || 166;
+  renderSyl();
+  renderAll();
+
+  var h = (location.hash || '').replace('#', '');
+  if (h === 'syllabus' || h === 'target') document.querySelector('.tab[data-tab="' + h + '"]').click();
+})();
+</script>
+</body>
+</html>
