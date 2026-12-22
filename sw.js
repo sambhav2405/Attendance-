@@ -1,4 +1,4 @@
-const CACHE_NAME = 'academic-pro-v21'; // bumped so installed PWAs pick up Lab Breakdown
+const CACHE_NAME = 'academic-pro-v22'; // bumped so installed PWAs pick up Lab Breakdown
 const ASSETS = [
   '/',
   '/index.html',

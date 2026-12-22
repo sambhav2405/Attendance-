@@ -1935,6 +1935,13 @@ html body #appGalleryGrid .clay-pill { width: 100%; justify-content: center; pad
 html body #appGallerySection .clay-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 html body #appGallerySection .clay-filter-chip { text-align: center; padding: 8px 6px; }
 @media (max-width: 380px) { html body #appGalleryGrid .clay-app-banner { display: none; } }
+html body .clay-pill.play-btn { background: #0f9d58; color: #fff; }
+.play-tag { display: inline-block; margin-top: 3px; font-size: 0.62rem; font-weight: 800; color: #0f9d58; }
+html body .portfolio-clay-hero .play-row { padding-top: 14px; border-top: 1px dashed var(--card-border); }
+.play-row-title { font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.play-row-title i { color: #0f9d58; }
+.play-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-row-grid a { display: block; text-align: center; text-decoration: none; padding: 10px 6px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; color: #fff; background: #0f9d58; }
 </style>
     <script>
     // Apply saved theme + last-fetched Gist CSS before first paint.
@@ -2943,9 +2950,49 @@ let g_currentSort = null;
 // This works on top of light/dark mode, doesn't fight with it.
 const CUSTOM_THEME_KEY = 'custom_theme_v1';
 
+// ===== GOOGLE PLAY LINKS (apps that are live on the Play Store) =====
+var PLAY_APPS = {
+    'Jharokha': ['Jharokha: Gallery & Vault', 'https://play.google.com/store/apps/details?id=com.sambhavjain.gallery'],
+    'File Hub': ['File Hub: File Manager & PDF', 'https://play.google.com/store/apps/details?id=com.sambhavjain.filehub'],
+    'Gullak': ['Gullak: Expense & Budget Log', 'https://play.google.com/store/apps/details?id=com.sambhavjain.kharcha'],
+    'Dhun': ['Dhun: Music Player', 'https://play.google.com/store/apps/details?id=com.sambhavjain.music']
+};
+
 // ===== DEVELOPER PHOTO: replace the Gist's placeholder avatar with the real photo =====
 (function () {
+    function addPlayLinks() {
+        // 1) App gallery cards: "Get it on Google Play" first, GitHub APK buttons stay
+        document.querySelectorAll('#appGalleryGrid .clay-app-card').forEach(function (card) {
+            if (card.querySelector('.play-btn')) return;
+            var t = card.querySelector('.clay-app-title'), app = t && PLAY_APPS[t.textContent.trim()];
+            var box = card.querySelector('.clay-app-actions');
+            if (!app || !box) return;
+            var a = document.createElement('a');
+            a.className = 'clay-pill play-btn';
+            a.href = app[1]; a.target = '_blank'; a.rel = 'noopener';
+            a.innerHTML = '<i class="fab fa-google-play"></i> Get it on Google Play';
+            box.insertBefore(a, box.firstChild);
+            var v = card.querySelector('.clay-app-ver');
+            if (v && !card.querySelector('.play-tag')) {
+                var tag = document.createElement('div');
+                tag.className = 'play-tag'; tag.textContent = '▶ Now on Google Play';
+                v.insertAdjacentElement('afterend', tag);
+            }
+        });
+        // 2) Developer portfolio card: Play Store row (GitHub / portfolio buttons stay)
+        var port = document.querySelector('#portfolioSection .portfolio-clay-hero');
+        if (port && !port.querySelector('.play-row')) {
+            var row = document.createElement('div');
+            row.className = 'play-row';
+            row.innerHTML = '<div class="play-row-title"><i class="fab fa-google-play"></i> Download on Google Play</div><div class="play-row-grid">' +
+                Object.keys(PLAY_APPS).map(function (k) {
+                    return '<a href="' + PLAY_APPS[k][1] + '" target="_blank" rel="noopener">' + k + '</a>';
+                }).join('') + '</div>';
+            port.appendChild(row);
+        }
+    }
     function fix() {
+        addPlayLinks();
         document.querySelectorAll('img.portfolio-avatar').forEach(function (img) {
             if (img.getAttribute('src') !== 'developer.jpg') img.setAttribute('src', 'developer.jpg');
         });
